@@ -4,7 +4,7 @@ import { arrivalsAt, dayTypeFor, type Arrival } from './data/arrivals.ts';
 import { clockFromSeconds, skopjeDate } from './data/time.ts';
 import { matches, rank } from './data/text.ts';
 import type { Live } from './data/store.ts';
-import { ArrivalRow, Badge, Empty, Group, Page, Row, Segmented } from './ui.tsx';
+import { ArrivalRow, Badge, Brand, Empty, Group, Page, Row, Segmented } from './ui.tsx';
 
 export type View = { kind: 'stop'; stop: number } | { kind: 'line'; route: number } | { kind: 'times'; route: number; pattern: number; at: number };
 
@@ -73,7 +73,7 @@ export function Nearby({ ctx }: { ctx: Ctx }) {
         .filter(([i, d]) => d < 2000 && !favourites.includes(i)).sort((a, b) => a[1] - b[1]).slice(0, 10)
     : [];
   return (
-    <Page title="Во близина">
+    <Page title="Во близина" above={<Brand />}>
       {!!favourites.length && <><h3>Омилени</h3><StopList ctx={ctx} stops={favourites} /></>}
       {position ? (
         <>

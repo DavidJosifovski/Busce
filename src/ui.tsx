@@ -6,8 +6,8 @@ import { below, DURATION, leave, place, takePush } from './motion.ts';
 
 export const Chevron = () => <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>;
 
-export function Page({ title, back, action, onRefresh, children }: {
-  title: string; back?: () => void; action?: ComponentChildren; onRefresh?: () => Promise<void>; children: ComponentChildren;
+export function Page({ title, back, action, onRefresh, above, children }: {
+  above?: ComponentChildren; title: string; back?: () => void; action?: ComponentChildren; onRefresh?: () => Promise<void>; children: ComponentChildren;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -82,6 +82,7 @@ export function Page({ title, back, action, onRefresh, children }: {
         <div class={`spinner-row${busy || pull ? ' on' : ''}${pull ? ' dragging' : ''}`} style={{ height: busy ? 44 : pull }}>
           <span class={busy ? 'spinner spin' : 'spinner'} />
         </div>
+        {above}
         <h1>{title}</h1>
         {children}
       </div>
@@ -118,6 +119,14 @@ export const Badge = ({ line }: { line: string }) => (
     <text x="32" y="22" text-anchor="middle" dominant-baseline="central" fill="#fff" textLength={line.length > 3 ? 48 : undefined} lengthAdjust="spacingAndGlyphs">{line}</text>
     <g fill="#8e8e93"><circle cx="15" cy="42" r="5" /><circle cx="49" cy="42" r="5" /></g>
   </svg>
+);
+
+/** The Бусче mark and name. */
+export const Brand = () => (
+  <div class="brand">
+    <img src="./icon.svg" alt="" width="40" height="40" />
+    Бусче
+  </div>
 );
 
 export const Segmented = <T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) => (

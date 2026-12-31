@@ -110,3 +110,5 @@ button.row:active { background: var(--fill); transition: none; }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } *, *::before { transition: none !important; } }
 .stop-name { font-size: 1.15rem; font-weight: 500; }
 .distance { flex: none; margin-right: -4px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+.brand img { width: 2.3rem; height: 2.3rem; }
