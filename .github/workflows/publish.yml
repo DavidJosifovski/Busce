@@ -1,0 +1,51 @@
+name: Publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '30 1,11 * * *' # early morning, plus a midday retry (UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # If JSP's download is unavailable, publish with the timetable already saved here.
+      - name: Refresh the timetable
+        id: refresh
+        continue-on-error: true
+        run: npm run data
+      - name: Save the collected day types
+        if: steps.refresh.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/archive public/data
+          git diff --cached --quiet || { git commit -m "Refresh timetable"; git push; }
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5
