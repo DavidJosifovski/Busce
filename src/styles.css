@@ -4,12 +4,12 @@
 :root {
   color-scheme: light dark;
   --bg: #f2f2f7; --card: #fff; --text: #000; --muted: #6c6c70; --line: #3c3c4340; --fill: #7878801f;
-  --tint: #0067d6; --good: #1a7f37; --warn: #9a5700; --bad: #d1242f; --glass: #f9f9f9d9; --seg: #fff;
+  --tint: #0067d6; --tint-near: #5856d6; --good: #1a7f37; --warn: #9a5700; --glass: #f9f9f9d9; --seg: #fff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #000; --card: #1c1c1e; --text: #fff; --muted: #98989f; --line: #54545899; --fill: #7878803d;
-    --tint: #0a84ff; --good: #30d158; --warn: #ff9f0a; --bad: #ff453a; --glass: #161616d9; --seg: #636366;
+    --tint: #0a84ff; --tint-near: #8e8cff; --good: #30d158; --warn: #ff9f0a; --glass: #161616d9; --seg: #636366;
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -72,8 +72,10 @@ button.row:active { background: var(--fill); transition: none; }
 .eta b { font-size: 1.1rem; font-weight: 600; }
 .eta small { font-size: .75rem; color: var(--muted); }
 .eta.estimated b { color: var(--muted); font-weight: 400; }
+.eta.near :is(b, small) { color: var(--tint-near); }
+.eta.soon :is(b, small) { color: var(--tint); }
 .eta.struck { text-decoration: line-through; opacity: .5; }
-.good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); } .muted { color: var(--muted); } .tint { color: var(--tint); }
+.muted { color: var(--muted); } .tint { color: var(--tint); }
 .row.hour { align-items: baseline; font-variant-numeric: tabular-nums; }
 .row.hour b { min-width: 28px; }
 .row.hour span { display: flex; flex-wrap: wrap; gap: 4px 14px; }

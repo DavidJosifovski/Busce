@@ -144,27 +144,28 @@ export const Empty = ({ title, text, children }: { title: string; text?: string;
   <div class="empty"><strong>{title}</strong>{text && <p>{text}</p>}{children}</div>
 );
 
-export function statusText(s: Status): [string, string] {
+export function statusText(s: Status): string {
   switch (s.kind) {
-    case 'ontime': return ['Навреме', 'good'];
-    case 'late': return [`Доцни ${s.minutes} мин`, 'bad'];
-    case 'early': return [`Порано ${s.minutes} мин`, 'warn'];
-    case 'unsure': return ['Непотврдено', 'muted'];
-    case 'scheduled': return ['Според возен ред', 'muted'];
-    case 'live': return ['Во живо', 'good'];
-    case 'cancelled': return ['Откажан', 'bad'];
+    case 'ontime': return 'Навреме';
+    case 'late': return `Доцни ${s.minutes} мин`;
+    case 'early': return `Порано ${s.minutes} мин`;
+    case 'unsure': return 'Непотврдено';
+    case 'scheduled': return 'Според возен ред';
+    case 'live': return 'Во живо';
+    case 'cancelled': return 'Откажан';
   }
 }
 
 export function ArrivalRow({ a, now }: { a: Arrival; now: number }) {
-  const [label, tone] = statusText(a.status);
   const minutes = Math.floor((a.time - now) / 60_000);
   const estimated = a.status.kind === 'scheduled' || a.status.kind === 'unsure';
+  // Blue marks a bus that is close: indigo from 10 minutes away, blue from 5.
+  const near = a.status.kind === 'cancelled' || minutes > 10 ? '' : minutes > 5 ? ' near' : ' soon';
   return (
     <Row lead={<Badge line={a.route} />} title={a.headsign}
-      sub={<span class={tone}>{label}</span>}
+      sub={statusText(a.status)}
       trail={
-        <span class={`eta${estimated ? ' estimated' : ''}${a.status.kind === 'cancelled' ? ' struck' : ''}`}>
+        <span class={`eta${estimated ? ' estimated' : ''}${a.status.kind === 'cancelled' ? ' struck' : ''}${near}`}>
           <b>{minutes >= 60 ? clock(a.time) : minutes < 1 ? 'сега' : `${minutes} мин`}</b>
           {minutes < 60 && <small>{clock(a.time)}</small>}
         </span>
