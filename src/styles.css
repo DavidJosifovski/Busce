@@ -29,8 +29,7 @@ main, .tab, .layer { position: absolute; inset: 0; }
 .page.pushed { box-shadow: -8px 0 24px #0002; }
 .page { will-change: transform; }
 /* dims the screen underneath while another slides over it */
-@property --dim { syntax: '<number>'; inherits: true; initial-value: 0; }
-.page::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim); pointer-events: none; z-index: 5; }
+.shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 5; will-change: opacity; }
 .moving .page { pointer-events: none; }
 
 .bar { display: grid; grid-template-columns: 1fr minmax(0, 2fr) 1fr; align-items: center; padding: env(safe-area-inset-top) 8px 0; min-height: calc(44px + env(safe-area-inset-top)); border-bottom: .5px solid transparent; }

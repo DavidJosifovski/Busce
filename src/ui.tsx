@@ -72,6 +72,7 @@ export function Page({ title, back, action, onRefresh, children }: {
   return (
     <section ref={page} class={`page${back ? ' pushed' : ''}`}
       onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={touchEnd} onTouchCancel={touchEnd}>
+      <div class="shade" aria-hidden="true" />
       <header class={scrolled ? 'bar scrolled' : 'bar'}>
         <div class="bar-side">{back && <button class="back" onClick={() => dismiss()}><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M9 1L1 9l8 8" /></svg>Назад</button>}</div>
         <div class="bar-title" aria-hidden="true">{title}</div>

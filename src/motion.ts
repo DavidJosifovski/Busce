@@ -16,9 +16,12 @@ export function place(page: HTMLElement, under: HTMLElement | null, p: number, m
   page.style.transition = time ? `transform ${time}ms ${EASE}` : 'none';
   page.style.transform = p ? `translate3d(${p * 100}%,0,0)` : '';
   if (!under) return;
-  under.style.transition = time ? `transform ${time}ms ${EASE}, --dim ${time}ms ${EASE}` : 'none';
+  under.style.transition = page.style.transition;
   under.style.transform = p < 1 ? `translate3d(${-30 * (1 - p)}%,0,0)` : '';
-  under.style.setProperty('--dim', String(0.12 * (1 - p)));
+  // The shade is its own layer: fading it costs nothing per frame, unlike restyling the whole screen.
+  const shade = under.querySelector<HTMLElement>(':scope > .shade')!;
+  shade.style.transition = time ? `opacity ${time}ms ${EASE}` : 'none';
+  shade.style.opacity = String(0.12 * (1 - p));
 }
 
 /** Slides the screen away, then calls `done`. Taps are ignored meanwhile. */
