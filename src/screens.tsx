@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { DAY_TYPES, type DayType, type Timetable } from './data/types.ts';
 import { arrivalsAt, dayTypeFor, type Arrival } from './data/arrivals.ts';
 import { clockFromSeconds, skopjeDate } from './data/time.ts';
@@ -63,6 +63,10 @@ export function Nearby({ ctx }: { ctx: Ctx }) {
       () => setState('denied'),
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 30_000 });
   };
+  // If location was already allowed, use it straight away. This never opens a permission prompt.
+  useEffect(() => {
+    navigator.permissions?.query({ name: 'geolocation' }).then((p) => { if (p.state === 'granted') locate(); }, () => {});
+  }, []);
   const favourites = ctx.favourites.ids.map((id) => ctx.tt.stops.findIndex((s) => s.id === id)).filter((i) => i >= 0);
   const near = position
     ? ctx.tt.stops.map((s, i) => [i, metres(position.lat, position.lon, s.lat, s.lon)])
