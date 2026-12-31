@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useFavourites, useLive, useTimetable } from './data/store.ts';
 import { LineScreen, Nearby, Schedule, Search, StopScreen, TimesScreen, type Ctx, type View } from './screens.tsx';
 import { Empty } from './ui.tsx';
+import { leave, willPush } from './motion.ts';
 import './styles.css';
 
 const TABS = [
@@ -27,7 +28,15 @@ function App() {
   if (failed) document.getElementById('splash')?.remove();
   if (failed) return <main><Empty title="Не може да се вчита возниот ред" text="Проверете ја врската и обидете се повторно."><button class="primary" onClick={retry}>Обиди се пак</button></Empty></main>;
   if (!tt) return null;
-  const ctx: Ctx = { tt, live, favourites, open: (v) => setStack([...stack, v]) };
+  const ctx: Ctx = { tt, live, favourites, open: (v) => { willPush(); setStack([...stack, v]); } };
+
+  // Tapping the current tab slides straight back to its first screen.
+  const popToRoot = () => {
+    const pages = [...document.querySelectorAll<HTMLElement>('.tab:not([hidden]) .page')];
+    if (pages.length < 2) return;
+    pages.slice(1, -1).forEach((p) => (p.style.visibility = 'hidden'));
+    leave(pages[pages.length - 1], pages[0], () => setStack([]));
+  };
 
   return (
     <>
@@ -54,7 +63,7 @@ function App() {
       </main>
       <nav class="tabs">
         {TABS.map(([id, label, path]) => (
-          <button key={id} aria-current={id === tab} onClick={() => (id === tab ? setStack([]) : setTab(id))}>
+          <button key={id} aria-current={id === tab} onClick={() => (id === tab ? popToRoot() : setTab(id))}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>{label}
           </button>
         ))}
@@ -63,5 +72,7 @@ function App() {
   );
 }
 
+// iOS Safari only shows pressed states when something listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
 render(<App />, document.getElementById('app')!);
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js');

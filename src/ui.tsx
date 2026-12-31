@@ -1,7 +1,8 @@
 import type { ComponentChildren } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Arrival, Status } from './data/arrivals.ts';
 import { clock } from './data/time.ts';
+import { below, DURATION, leave, place, takePush } from './motion.ts';
 
 export const Chevron = () => <svg class="chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>;
 
@@ -12,43 +13,72 @@ export function Page({ title, back, action, onRefresh, children }: {
   const [scrolled, setScrolled] = useState(false);
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
+  const page = useRef<HTMLElement>(null);
   const start = useRef<{ x: number; y: number; mode: '' | 'back' | 'pull' | 'none' }>({ x: 0, y: 0, mode: 'none' });
-  const [drag, setDrag] = useState(0);
+  // recent finger position, to tell a flick from a slow drag
+  const track = useRef({ x: 0, t: 0, speed: 0 });
+
+  const dismiss = (ms?: number) => leave(page.current!, below(page.current!), back!, ms);
+
+  useLayoutEffect(() => {
+    const el = page.current!;
+    if (!back) return;
+    const under = below(el);
+    if (takePush()) {
+      place(el, under, 1);
+      void el.offsetWidth; // make the browser register the starting point
+      place(el, under, 0, DURATION);
+    } else place(el, under, 0);
+  }, []);
 
   const touchStart = (e: TouchEvent) => {
     const t = e.touches[0];
     start.current = { x: t.clientX, y: t.clientY, mode: '' };
+    track.current = { x: t.clientX, t: e.timeStamp, speed: 0 };
   };
   const touchMove = (e: TouchEvent) => {
     const t = e.touches[0], s = start.current;
     const dx = t.clientX - s.x, dy = t.clientY - s.y;
     if (s.mode === '' && Math.abs(dx) + Math.abs(dy) > 10) {
-      if (back && s.x < 32 && dx > Math.abs(dy)) s.mode = 'back';
+      if (back && s.x < 40 && dx > Math.abs(dy)) s.mode = 'back';
       else if (onRefresh && dy > Math.abs(dx) && scroller.current!.scrollTop <= 0) s.mode = 'pull';
       else s.mode = 'none';
     }
-    if (s.mode === 'back') setDrag(Math.max(0, dx));
+    if (s.mode === 'back') {
+      const last = track.current, dt = e.timeStamp - last.t;
+      if (dt > 0) track.current = { x: t.clientX, t: e.timeStamp, speed: (t.clientX - last.x) / dt };
+      place(page.current!, below(page.current!), Math.max(0, dx) / page.current!.offsetWidth);
+    }
     if (s.mode === 'pull') setPull(Math.min(80, Math.max(0, dy * 0.45)));
   };
-  const touchEnd = () => {
-    if (start.current.mode === 'back' && drag > innerWidth * 0.3) back!();
+  const touchEnd = (e: TouchEvent) => {
+    if (start.current.mode === 'back') {
+      const el = page.current!;
+      const p = Math.max(0, e.changedTouches[0].clientX - start.current.x) / el.offsetWidth;
+      // px per ms; a finger that rested before lifting is not a flick
+      const speed = e.timeStamp - track.current.t < 80 ? track.current.speed : 0;
+      const go = e.type !== 'touchcancel' && (speed > 0.3 || (p > 0.45 && speed > -0.3));
+      if (go) dismiss(Math.max(200, DURATION * (1 - p)));
+      else place(el, below(el), 0, 300);
+    }
     if (start.current.mode === 'pull' && pull > 55 && onRefresh) {
       setBusy(true);
       void onRefresh().finally(() => setBusy(false));
     }
-    setDrag(0); setPull(0);
+    start.current.mode = 'none';
+    setPull(0);
   };
 
   return (
-    <section class={`page${back ? ' pushed' : ''}`} style={drag ? { transform: `translateX(${drag}px)`, transition: 'none' } : undefined}
+    <section ref={page} class={`page${back ? ' pushed' : ''}`}
       onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={touchEnd} onTouchCancel={touchEnd}>
       <header class={scrolled ? 'bar scrolled' : 'bar'}>
-        <div class="bar-side">{back && <button class="back" onClick={back}><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M9 1L1 9l8 8" /></svg>Назад</button>}</div>
+        <div class="bar-side">{back && <button class="back" onClick={() => dismiss()}><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M9 1L1 9l8 8" /></svg>Назад</button>}</div>
         <div class="bar-title" aria-hidden="true">{title}</div>
         <div class="bar-side end">{action}</div>
       </header>
       <div class="scroll" ref={scroller} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 38)}>
-        <div class={busy || pull ? 'spinner-row on' : 'spinner-row'} style={{ height: busy ? 44 : pull }}>
+        <div class={`spinner-row${busy || pull ? ' on' : ''}${pull ? ' dragging' : ''}`} style={{ height: busy ? 44 : pull }}>
           <span class={busy ? 'spinner spin' : 'spinner'} />
         </div>
         <h1>{title}</h1>
@@ -90,7 +120,7 @@ export const Badge = ({ line }: { line: string }) => (
 );
 
 export const Segmented = <T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) => (
-  <div class="segmented" role="tablist">
+  <div class="segmented" role="tablist" style={`--n:${options.length};--i:${options.findIndex(([v]) => v === value)}`}>
     {options.map(([v, label]) => (
       <button key={v} role="tab" aria-selected={v === value} onClick={() => onChange(v)}>{label}</button>
     ))}
