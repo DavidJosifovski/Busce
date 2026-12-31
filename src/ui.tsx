@@ -24,11 +24,14 @@ export function Page({ title, back, action, onRefresh, above, children }: {
     const el = page.current!;
     if (!back) return;
     const under = below(el);
-    if (takePush()) {
-      place(el, under, 1);
-      void el.offsetWidth; // make the browser register the starting point
-      place(el, under, 0, DURATION);
-    } else place(el, under, 0);
+    if (!takePush()) return place(el, under, 0);
+    place(el, under, 1);
+    // Start only once the new screen has been drawn. Starting while it is still being built makes
+    // the first frame arrive late, and the slide visibly jumps ahead.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => place(el, under, 0, DURATION));
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const touchStart = (e: TouchEvent) => {
