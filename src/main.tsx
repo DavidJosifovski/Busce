@@ -4,6 +4,7 @@ import { useFavourites, useLive, useTimetable } from './data/store.ts';
 import { LineScreen, Nearby, Schedule, Search, StopScreen, TimesScreen, type Ctx, type View } from './screens.tsx';
 import { Empty } from './ui.tsx';
 import { leave, willPush } from './motion.ts';
+import { keepUpToDate } from './update.ts';
 import './styles.css';
 
 const TABS = [
@@ -75,4 +76,4 @@ function App() {
 // iOS Safari only shows pressed states when something listens for touches.
 document.addEventListener('touchstart', () => {}, { passive: true });
 render(<App />, document.getElementById('app')!);
-if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js');
+if (import.meta.env.PROD && 'serviceWorker' in navigator) keepUpToDate();

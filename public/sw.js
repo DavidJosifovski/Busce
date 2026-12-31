@@ -1,9 +1,10 @@
 // Opens the app from the phone's storage; the timetable updates in the background for the next launch.
-// A new version waits until the app is closed, so an open page never loses the files it was built with.
+// A new version waits until a freshly opened page asks for it (see src/update.ts).
 const CACHE = 'busce-__VERSION__';
 const FILES = [/*__FILES__*/];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))));
+self.addEventListener('message', (e) => { if (e.data === 'update') self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
 ));
