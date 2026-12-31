@@ -28,7 +28,7 @@ function csv(text: string): Row[] {
 
 interface SavedTrip { id: string; route: string; headsign: string; dir: number; start: number; stops: string[]; offsets: number[] }
 
-const res = await fetch(URL_, { headers: { 'User-Agent': 'postojka-timetable/1.0' } });
+const res = await fetch(URL_, { headers: { 'User-Agent': 'busce-timetable/1.0' } });
 if (!res.ok) throw new Error(`GTFS download failed: ${res.status}`);
 const zip = unzipSync(new Uint8Array(await res.arrayBuffer()));
 const table = (name: string) => (zip[name] ? csv(strFromU8(zip[name])) : []);

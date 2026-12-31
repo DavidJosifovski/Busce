@@ -1,5 +1,5 @@
 {
-  "name": "Постојка", "short_name": "Постојка", "lang": "mk",
+  "name": "Бусче", "short_name": "Бусче", "lang": "mk",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#f2f2f7", "theme_color": "#f2f2f7",
   "icons": [
